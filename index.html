@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIMPI - Ruang Inovasi Media Pembelajaran Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- QRCode.js untuk generate Barcode / QR Code dinamis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            300: '#6ee7b7',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi Scrollbar & Transisi Rasio */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        /* Mode Simulasi Rasio Layar */
+        #app-viewport {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 0 auto;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Rasio 16:9 (Laptop / PID / IFP) */
+        #app-viewport.ratio-16-9 {
+            max-width: 1600px;
+            border-left: 4px solid #10b981;
+            border-right: 4px solid #10b981;
+            box-shadow: 0 25px 50px -12px rgba(16, 185, 129, 0.25);
+        }
+
+        /* Rasio 9:16 (HP / Tablet Vertikal) */
+        #app-viewport.ratio-9-16 {
+            max-width: 450px;
+            border-left: 6px solid #059669;
+            border-right: 6px solid #059669;
+            border-radius: 2rem;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            overflow-x: hidden;
+        }
+
+        /* Gradien Khas RIMPI */
+        .bg-rimpi-gradient {
+            background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 45%, #d1fae5 100%);
+        }
+        .dark .bg-rimpi-gradient {
+            background: linear-gradient(135deg, #022c22 0%, #064e3b 50%, #022c22 100%);
+        }
+
+        .bg-hero-card {
+            background: linear-gradient(120deg, #059669 0%, #10b981 50%, #0d9488 100%);
+        }
+        .dark .bg-hero-card {
+            background: linear-gradient(120deg, #065f46 0%, #047857 50%, #115e59 100%);
+        }
+
+        /* Hide scrollbar for category pills */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Toast Notification Container (Pengganti alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Viewport Wrapper (Mendukung Auto, 16:9, dan 9:16) -->
+    <div id="app-viewport" class="bg-rimpi-gradient relative flex flex-col justify-between">
+
+        <!-- ================= HEADER / NAVBAR ================= -->
+        <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-emerald-950/85 border-b border-emerald-200/70 dark:border-emerald-800/70 transition-colors">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+                    
+                    <!-- Brand Logo & Name -->
+                    <a href="#" class="flex items-center gap-3 group">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-lime-500 p-0.5 shadow-lg shadow-emerald-500/30 group-hover:scale-105 transition-transform">
+                            <div class="w-full h-full bg-white dark:bg-emerald-950 rounded-[14px] flex items-center justify-center">
+                                <i class="ph-fill ph-sparkle text-2xl text-emerald-600 dark:text-emerald-400"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-500 dark:from-emerald-300 dark:via-teal-200 dark:to-lime-300 bg-clip-text text-transparent">
+                                    RIMPI
+                                </span>
+                                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 border border-amber-300 dark:border-amber-700">
+                                    EduPortal
+                                </span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-emerald-200/80 leading-tight">
+                                Ruang Inovasi Media Pembelajaran Interaktif
+                            </p>
+                        </div>
+                    </a>
+
+                    <!-- Control Toolbar (Rasio, QR Instalasi, Dark Mode, Fullscreen PID, Admin) -->
+                    <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+                        
+                        <!-- Pemilih Rasio Layar (Auto / 16:9 / 9:16) -->
+                        <div class="flex items-center bg-emerald-100/80 dark:bg-emerald-900/70 p-1 rounded-xl border border-emerald-200 dark:border-emerald-700" title="Atur Rasio Tampilan Layar">
+                            <button onclick="setViewportRatio('auto')" id="btn-ratio-auto" class="ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-emerald-600 text-emerald-700 dark:text-white shadow-sm">
+                                Auto
+                            </button>
+                            <button onclick="setViewportRatio('16:9')" id="btn-ratio-16-9" class="ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-emerald-200 hover:text-emerald-700 flex items-center gap-1" title="Mode Laptop / PID (16:9)">
+                                <i class="ph ph-monitor"></i><span class="hidden md:inline">16:9</span>
+                            </button>
+                            <button onclick="setViewportRatio('9:16')" id="btn-ratio-9-16" class="ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-emerald-200 hover:text-emerald-700 flex items-center gap-1" title="Mode HP / Tablet (9:16)">
+                                <i class="ph ph-device-mobile"></i><span class="hidden md:inline">9:16</span>
+                            </button>
+                        </div>
+
+                        <!-- Tombol Barcode / QR Instalasi -->
+                        <button onclick="openQrModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white shadow-md shadow-emerald-500/20 transition-all active:scale-95" title="Scan QR Code untuk Instal di HP, Tablet, PID, Laptop">
+                            <i class="ph-bold ph-qr-code text-base sm:text-lg"></i>
+                            <span class="hidden sm:inline">Instal App</span>
+                        </button>
+
+                        <!-- Toggle Fullscreen (Sangat berguna di PID / Papan Interaktif Digital) -->
+                        <button onclick="toggleFullScreen()" class="p-2 rounded-xl bg-white dark:bg-emerald-900/80 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-800 transition-all" title="Mode Layar Penuh (PID Kelas)">
+                            <i id="fullscreen-icon" class="ph-bold ph-arrows-out text-lg"></i>
+                        </button>
+
+                        <!-- Toggle Mode Terang / Gelap -->
+                        <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-white dark:bg-emerald-900/80 border border-emerald-200 dark:border-emerald-700 text-amber-500 dark:text-amber-300 hover:bg-emerald-50 dark:hover:bg-emerald-800 transition-all" title="Ganti Tema Terang / Gelap">
+                            <i id="theme-icon" class="ph-fill ph-moon text-lg"></i>
+                        </button>
+
+                        <!-- Tombol Menu Admin -->
+                        <button onclick="openAdminModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-md shadow-amber-500/20 transition-all active:scale-95">
+                            <i class="ph-bold ph-user-gear text-base sm:text-lg"></i>
+                            <span>Admin</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+            
+            <!-- HERO SECTION (Colorful Hijau-Putih Gradien + Identitas Pembuat) -->
+            <section class="relative overflow-hidden rounded-3xl bg-hero-card text-white p-6 sm:p-10 shadow-xl shadow-emerald-600/20">
+                <!-- Dekorasi Latar Belakang Abstrak Colorful -->
+                <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-lime-300/20 blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-teal-300/20 blur-2xl pointer-events-none"></div>
+                <div class="absolute top-1/2 right-10 -translate-y-1/2 hidden lg:flex flex-col gap-3 opacity-90 animate-float pointer-events-none">
+                    <div class="w-20 h-20 rounded-2xl bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-lg rotate-6">
+                        <i class="ph-duotone ph-atom text-4xl text-lime-200"></i>
+                    </div>
+                    <div class="w-20 h-20 rounded-2xl bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-lg -rotate-6 -ml-8">
+                        <i class="ph-duotone ph-chalkboard-teacher text-4xl text-amber-200"></i>
+                    </div>
+                </div>
+
+                <div class="relative z-10 max-w-3xl space-y-4">
+                    <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs sm:text-sm font-medium">
+                        <span class="w-2 h-2 rounded-full bg-lime-300 animate-ping"></span>
+                        <span>Kompatibel untuk HP, Tablet, Laptop & PID (Interactive Flat Panel)</span>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl leading-tight tracking-tight">
+                        Eksplorasi Media Pembelajaran Interaktif Kreatif & Menyenangkan
+                    </h1>
+
+                    <p class="text-emerald-50 text-sm sm:text-base lg:text-lg max-w-2xl leading-relaxed">
+                        Portal terpadu kumpulan inovasi media ajar digital interaktif untuk meningkatkan keterlibatan aktif peserta didik di kelas maupun belajar mandiri.
+                    </p>
+
+                    <!-- Identitas Pembuat & Statistik Singkat -->
+                    <div class="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-white/20">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-300 to-lime-300 p-0.5 shadow-md">
+                                <div class="w-full h-full rounded-full bg-emerald-900 flex items-center justify-center text-amber-300 font-display font-bold text-base">
+                                    FR
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Inovator & Pengembang</p>
+                                <p class="font-display font-bold text-sm sm:text-base text-white">Fauzi Ramadhani, M.Pd</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div class="px-4 py-2 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 text-center">
+                                <span id="total-mpi-count" class="block font-display font-extrabold text-xl sm:text-2xl text-lime-300">0</span>
+                                <span class="text-[11px] text-emerald-100 font-medium">Total MPI</span>
+                            </div>
+                            <button onclick="openQrModal()" class="px-4 py-2.5 rounded-2xl bg-white text-emerald-800 hover:bg-emerald-50 font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center gap-2 active:scale-95">
+                                <i class="ph-bold ph-scan text-lg text-emerald-600"></i>
+                                <span>Scan Barcode Akses</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= FILTER & PENCARIAN ================= -->
+            <section class="bg-white/90 dark:bg-emerald-900/40 backdrop-blur-md p-4 sm:p-5 rounded-3xl border border-emerald-200/80 dark:border-emerald-800 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                    <!-- Kotak Pencarian -->
+                    <div class="relative flex-grow max-w-xl">
+                        <i class="ph ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+                        <input type="text" id="search-input" oninput="filterMPI()" placeholder="Cari judul MPI..." 
+                            class="w-full pl-11 pr-4 py-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm transition-all">
+                    </div>
+
+                    <div class="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                        <span id="cloud-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-[11px] font-bold">
+                            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                            <span id="cloud-status-text">Menghubungkan Supabase...</span>
+                        </span>
+                        <span class="hidden sm:inline">• Klik kartu atau <strong>MAIN</strong></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= KATALOG GRID MPI (GAYA APP / GAME EDUKASI) ================= -->
+            <section>
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display font-bold text-lg sm:text-xl text-slate-800 dark:text-white flex items-center gap-2">
+                        <i class="ph-duotone ph-squares-four text-2xl text-emerald-600 dark:text-emerald-400"></i>
+                        <span>Koleksi Media Pembelajaran Interaktif</span>
+                    </h2>
+                    <span id="filter-status-text" class="text-xs font-medium text-slate-500 dark:text-emerald-300">Menampilkan semua media</span>
+                </div>
+
+                <!-- Grid Container Padat: 2 kolom di HP, 3-4 di Tablet, 5 di Laptop/PID -->
+                <div id="mpi-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5">
+                    <!-- Kartu MPI dirender via JS -->
+                </div>
+
+                <!-- Empty State jika pencarian tidak ditemukan -->
+                <div id="empty-state" class="hidden text-center py-16 px-4 bg-white/80 dark:bg-emerald-900/30 rounded-3xl border border-dashed border-emerald-300 dark:border-emerald-700">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-100 dark:bg-emerald-800 flex items-center justify-center text-emerald-600 dark:text-emerald-300">
+                        <i class="ph-duotone ph-magnifying-glass text-3xl"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-800 dark:text-white">MPI Tidak Ditemukan</h3>
+                    <p class="text-sm text-slate-500 dark:text-emerald-200/70 max-w-md mx-auto mt-1">
+                        Coba gunakan kata kunci judul MPI yang lain.
+                    </p>
+                    <button onclick="resetFilters()" class="mt-4 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-all">
+                        Reset Pencarian
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- ================= FOOTER ================= -->
+        <footer class="mt-12 border-t border-emerald-200/80 dark:border-emerald-800/80 bg-white/70 dark:bg-emerald-950/90 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                <div>
+                    <p class="font-display font-bold text-emerald-800 dark:text-emerald-300 text-sm">
+                        RIMPI — Ruang Inovasi Media Pembelajaran Interaktif
+                    </p>
+                    <p class="text-xs text-slate-500 dark:text-emerald-200/70 mt-0.5">
+                        Mendukung transformasi digital pembelajaran pada HP, Tablet, Laptop, dan Papan Interaktif Digital (PID).
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-700">
+                    <i class="ph-fill ph-seal-check text-emerald-600 dark:text-emerald-400 text-lg"></i>
+                    <span class="text-xs font-semibold text-slate-700 dark:text-emerald-100">
+                        Dikembangkan oleh <strong class="text-emerald-700 dark:text-lime-300">Fauzi Ramadhani, M.Pd</strong>
+                    </span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: BARCODE / QR CODE INSTALASI MULTI-PERANGKAT                  -->
+    <!-- ===================================================================== -->
+    <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-emerald-950 w-full max-w-lg rounded-3xl border border-emerald-200 dark:border-emerald-700 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <!-- Header Modal -->
+            <div class="bg-hero-card p-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                        <i class="ph-bold ph-qr-code text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">Instal & Akses RIMPI</h3>
+                        <p class="text-xs text-emerald-100">Pindai Barcode di HP, Tablet, PID, atau Laptop</p>
+                    </div>
+                </div>
+                <button onclick="closeQrModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition-colors">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Body Modal -->
+            <div class="p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row items-center gap-5 bg-emerald-50/80 dark:bg-emerald-900/40 p-4 rounded-2xl border border-emerald-200 dark:border-emerald-800">
+                    <!-- Container QR Code -->
+                    <div class="bg-white p-3 rounded-2xl shadow-md border border-emerald-100 shrink-0">
+                        <div id="qrcode-canvas" class="w-36 h-36 flex items-center justify-center"></div>
+                    </div>
+                    <div class="space-y-2 text-center sm:text-left">
+                        <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
+                            Akses Cepat Multi-Device
+                        </span>
+                        <h4 class="font-display font-bold text-base text-slate-800 dark:text-white">
+                            Scan dengan Kamera / Pemindai QR
+                        </h4>
+                        <p class="text-xs text-slate-600 dark:text-emerald-200/80 leading-relaxed">
+                            Arahkan kamera HP, Tablet, atau scanner PID ke kode QR di samping untuk membuka portal RIMPI secara instan.
+                        </p>
+                        <div class="pt-1 flex flex-wrap justify-center sm:justify-start gap-2">
+                            <button onclick="downloadQRCode()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-all">
+                                <i class="ph-bold ph-download-simple"></i> Unduh Barcode
+                            </button>
+                            <button onclick="copyAppUrl()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-emerald-800 border border-emerald-300 dark:border-emerald-600 text-emerald-700 dark:text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition-all">
+                                <i class="ph-bold ph-copy"></i> Salin Tautan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panduan Singkat Instalasi per Perangkat -->
+                <div class="space-y-2.5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-300">Panduan Instalasi Aplikasi (PWA / Pintasan):</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-emerald-900/30 border border-slate-200 dark:border-emerald-800">
+                            <div class="font-bold text-emerald-700 dark:text-lime-300 flex items-center gap-1.5 mb-1">
+                                <i class="ph-fill ph-device-mobile text-base"></i> HP & Tablet (Android/iOS)
+                            </div>
+                            <p class="text-slate-600 dark:text-emerald-100/80">Buka di Chrome/Safari &rarr; Ketuk menu <strong>Titik Tiga / Share</strong> &rarr; Pilih <strong>"Tambahkan ke Layar Utama"</strong>.</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-emerald-900/30 border border-slate-200 dark:border-emerald-800">
+                            <div class="font-bold text-teal-700 dark:text-teal-300 flex items-center gap-1.5 mb-1">
+                                <i class="ph-fill ph-chalkboard text-base"></i> PID & Laptop (Windows/ChromeOS)
+                            </div>
+                            <p class="text-slate-600 dark:text-emerald-100/80">Buka di Chrome/Edge &rarr; Klik ikon <strong>Instal App / (+)</strong> di bilah alamat atas untuk menjadi aplikasi desktop PID.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: PRATINJAU INTERAKTIF MPI (MODE LAYAR PENUH UNTUK PID)        -->
+    <!-- ===================================================================== -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/95 backdrop-blur-md">
+        <!-- Toolbar Pratinjau -->
+        <div class="bg-emerald-950 text-white px-4 py-2.5 border-b border-emerald-800 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 overflow-hidden">
+                <span id="preview-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shrink-0">MPI</span>
+                <h3 id="preview-title" class="font-display font-bold text-sm sm:text-base truncate">Judul Media Pembelajaran Interaktif</h3>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a id="preview-external-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <i class="ph-bold ph-arrow-square-out"></i>
+                    <span class="hidden sm:inline">Buka Tab Baru</span>
+                </a>
+                <button onclick="closePreviewModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <i class="ph-bold ph-x"></i>
+                    <span>Tutup</span>
+                </button>
+            </div>
+        </div>
+        <!-- Area Iframe -->
+        <div class="relative flex-grow w-full h-full bg-white">
+            <div id="iframe-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-emerald-50 text-emerald-800 gap-2">
+                <i class="ph-bold ph-spinner animate-spin text-4xl text-emerald-600"></i>
+                <p class="text-sm font-semibold">Memuat Media Pembelajaran Interaktif...</p>
+                <p class="text-xs text-slate-500 max-w-md text-center px-4">Jika situs tujuan menolak tampilan dalam bingkai (iframe), silakan klik tombol <strong>"Buka Tab Baru"</strong> di pojok kanan atas.</p>
+            </div>
+            <iframe id="mpi-iframe" src="" class="relative z-10 w-full h-full border-0" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: MENU ADMIN & DATABASE MPI (CRUD + UPLOAD THUMBNAIL + JSON)   -->
+    <!-- ===================================================================== -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/75 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white dark:bg-emerald-950 w-full max-w-4xl rounded-3xl border border-emerald-200 dark:border-emerald-700 shadow-2xl overflow-hidden my-auto">
+            
+            <!-- Header Admin -->
+            <div class="bg-gradient-to-r from-emerald-800 via-teal-800 to-emerald-900 p-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center shadow-md">
+                        <i class="ph-bold ph-database text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">Panel Admin & Database RIMPI</h3>
+                        <p class="text-xs text-emerald-200">Kelola Tautan MPI, Unggah Thumbnail, & Cadangkan Database</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition-colors">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <!-- SCREEN A: LOGIN ADMIN -->
+            <div id="admin-login-screen" class="p-8 max-w-md mx-auto text-center space-y-5">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
+                    <i class="ph-duotone ph-lock-key text-4xl"></i>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold text-xl text-slate-800 dark:text-white">Autentikasi Guru / Admin</h4>
+                    <p class="text-xs text-slate-500 dark:text-emerald-200/80 mt-1">
+                        Masukkan kata sandi Admin untuk mengelola daftar dan tautan MPI.
+                    </p>
+                </div>
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div class="relative">
+                        <input type="password" id="admin-password-input" placeholder="Masukkan Kata Sandi Admin" required autocomplete="current-password"
+                            class="w-full px-4 py-3 pr-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/60 border border-emerald-300 dark:border-emerald-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-emerald-600 dark:text-emerald-300 transition-colors" title="Tampilkan / Sembunyikan Kata Sandi">
+                            <i id="password-eye-icon" class="ph-bold ph-eye text-lg"></i>
+                        </button>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all">
+                        Masuk ke Database Admin
+                    </button>
+                </form>
+            </div>
+
+            <!-- SCREEN B: DASHBOARD DATABASE ADMIN -->
+            <div id="admin-dashboard-screen" class="hidden p-5 sm:p-6 max-h-[84vh] overflow-y-auto space-y-5">
+                
+                <!-- Navigasi Tab Admin & Status Koneksi -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-emerald-200 dark:border-emerald-800">
+                    <div class="flex items-center gap-2 bg-emerald-100/80 dark:bg-emerald-900/60 p-1 rounded-2xl border border-emerald-200 dark:border-emerald-700">
+                        <button type="button" onclick="switchAdminTab('manage')" id="tab-btn-manage" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-emerald-600 text-emerald-800 dark:text-white shadow-sm flex items-center gap-1.5 transition-all">
+                            <i class="ph-bold ph-squares-four text-base"></i> Kelola MPI & Database
+                        </button>
+                        <button type="button" onclick="switchAdminTab('supabase')" id="tab-btn-supabase" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-emerald-200 hover:text-emerald-800 flex items-center gap-1.5 transition-all">
+                            <i class="ph-bold ph-cloud-arrow-up text-base"></i> Koneksi Supabase
+                            <span id="tab-supabase-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span id="admin-supabase-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 border border-amber-300 dark:border-amber-700">
+                            Memeriksa Cloud...
+                        </span>
+                        <button type="button" onclick="logoutAdmin()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-emerald-800 hover:bg-slate-300 text-slate-700 dark:text-emerald-100 text-xs font-semibold flex items-center gap-1 transition-all">
+                            <i class="ph-bold ph-sign-out"></i> Keluar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 1: KELOLA MPI & DATABASE ==================== -->
+                <div id="admin-tab-manage" class="space-y-5">
+                    <!-- Toolbar Sinkronisasi Cloud & Cadangan JSON -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200">
+                            <i class="ph-fill ph-database text-lg text-emerald-600"></i>
+                            <span>Total Koleksi (<span id="admin-db-count">0</span> MPI)</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="syncFromSupabase(true)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-all" title="Muat ulang data terbaru dari Supabase">
+                                <i class="ph-bold ph-arrows-clockwise"></i> Sinkronkan Cloud
+                            </button>
+                            <button type="button" onclick="pushLocalToSupabase()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-all" title="Unggah seluruh daftar MPI lokal saat ini ke tabel Supabase">
+                                <i class="ph-bold ph-cloud-arrow-up"></i> Upload Lokal ke Supabase
+                            </button>
+                            <button type="button" onclick="exportDatabaseJSON()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-all" title="Unduh cadangan JSON">
+                                <i class="ph-bold ph-export"></i> Ekspor JSON
+                            </button>
+                            <label class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all" title="Muat cadangan JSON">
+                                <i class="ph-bold ph-import"></i> Impor JSON
+                                <input type="file" accept=".json" onchange="importDatabaseJSON(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Form Tambah / Edit MPI -->
+                    <form id="mpi-form" onsubmit="saveMPIData(event)" class="bg-slate-50 dark:bg-emerald-900/30 p-5 rounded-2xl border border-slate-200 dark:border-emerald-800 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 id="form-mode-title" class="font-display font-bold text-base text-emerald-800 dark:text-lime-300 flex items-center gap-2">
+                                <i class="ph-bold ph-plus-circle text-xl"></i> Tambah Media Pembelajaran Baru
+                            </h4>
+                            <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs font-semibold text-rose-600 hover:underline">
+                                Batal Edit
+                            </button>
+                        </div>
+
+                        <input type="hidden" id="mpi-id">
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Judul MPI -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-emerald-200">Judul MPI *</label>
+                                <input type="text" id="mpi-title" required placeholder="Contoh: Simulasi Tata Surya 3D"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-emerald-950 border border-slate-300 dark:border-emerald-700 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+
+                            <!-- Link URL MPI -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-emerald-200">Tautan / Link URL MPI *</label>
+                                <input type="url" id="mpi-url" required placeholder="https://contoh-mpi-guru.vercel.app"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-emerald-950 border border-slate-300 dark:border-emerald-700 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+
+                            <!-- Warna Tema Kartu -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-emerald-200">Warna Gradien Kartu</label>
+                                <select id="mpi-theme" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-emerald-950 border border-slate-300 dark:border-emerald-700 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    <option value="auto">Otomatis (Warna-Warni Bervariasi)</option>
+                                    <option value="emerald">Hijau Emerald (Khas RIMPI)</option>
+                                    <option value="blue">Biru Langit / Cyan</option>
+                                    <option value="amber">Oranye / Emas</option>
+                                    <option value="purple">Ungu / Violet</option>
+                                    <option value="rose">Merah / Crimson</option>
+                                    <option value="teal">Toska / Teal</option>
+                                    <option value="indigo">Biru Royal / Indigo</option>
+                                </select>
+                            </div>
+
+                            <!-- Opsi Lencana HOT! -->
+                            <div class="flex items-center pt-5">
+                                <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                                    <input type="checkbox" id="mpi-hot" checked class="w-5 h-5 rounded-lg text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                                    <span class="text-xs font-bold text-slate-700 dark:text-emerald-200 flex items-center gap-1.5">
+                                        Tampilkan Lencana <span class="px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-extrabold">HOT!</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Gambar Thumbnail (URL atau Upload File Langsung) -->
+                        <div class="p-3.5 rounded-xl bg-white dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 space-y-2.5">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-emerald-200">
+                                Gambar Thumbnail / Ikon MPI (Tempel URL Gambar ATAU Unggah File) *
+                            </label>
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                                <div class="md:col-span-7">
+                                    <input type="text" id="mpi-thumbnail" placeholder="Tempel URL gambar (https://...) atau unggah file di samping"
+                                        oninput="updateThumbnailPreview(this.value)"
+                                        class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-emerald-900/50 border border-slate-300 dark:border-emerald-700 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                </div>
+                                <div class="md:col-span-5 flex items-center gap-2">
+                                    <label class="flex-grow py-2 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-800 dark:hover:bg-emerald-700 text-emerald-800 dark:text-emerald-100 text-xs font-bold text-center cursor-pointer transition-all flex items-center justify-center gap-1.5">
+                                        <i class="ph-bold ph-upload-simple"></i> Unggah Gambar
+                                        <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                                    </label>
+                                    <img id="thumb-preview-img" src="https://placehold.co/100x100/10b981/ffffff?text=MPI" alt="Preview" class="w-11 h-11 object-cover rounded-full border-2 border-emerald-400 shrink-0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-2">
+                            <button type="submit" id="save-mpi-btn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2">
+                                <i class="ph-bold ph-floppy-disk"></i>
+                                <span>Simpan ke Database RIMPI</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Tabel / Daftar MPI di Database -->
+                    <div class="space-y-3">
+                        <h4 class="font-display font-bold text-sm text-slate-700 dark:text-emerald-200">Daftar MPI Tersimpan</h4>
+                        <div id="admin-mpi-list" class="space-y-2.5">
+                            <!-- Dirender melalui JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 2: KONEKSI SUPABASE ==================== -->
+                <div id="admin-tab-supabase" class="hidden space-y-5">
+                    <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-900/50 dark:to-teal-900/50 border border-emerald-200 dark:border-emerald-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                                <i class="ph-bold ph-cloud-check text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 dark:text-white">
+                                    Konfigurasi Cloud Supabase (Project: RIMPI)
+                                </h4>
+                                <p class="text-xs text-slate-600 dark:text-emerald-200/80">
+                                    Project ID: <code class="font-mono font-bold text-emerald-700 dark:text-lime-300">liurejuxqxlebmkcigwj</code> — Data MPI otomatis tersinkron ke semua perangkat.
+                                </p>
+                            </div>
+                        </div>
+                        <span id="supabase-detail-status" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/70 dark:text-amber-200 border border-amber-300 dark:border-amber-700 shrink-0">
+                            Memeriksa Koneksi...
+                        </span>
+                    </div>
+
+                    <!-- Form Kredensial Supabase -->
+                    <form onsubmit="saveAndTestSupabase(event)" class="bg-slate-50 dark:bg-emerald-900/30 p-5 rounded-2xl border border-slate-200 dark:border-emerald-800 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-emerald-200">Project URL Supabase *</label>
+                                <input type="url" id="sb-url-input" required placeholder="https://liurejuxqxlebmkcigwj.supabase.co"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-emerald-950 border border-slate-300 dark:border-emerald-700 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <p class="text-[11px] text-slate-500 dark:text-emerald-300/70 mt-1">
+                                    Otomatis dinormalisasi jika Anda memasukkan akhiran <code>/rest/v1/</code>.
+                                </p>
+                            </div>
+
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-emerald-200">Public API Key (Anon / Publishable Key) *</label>
+                                <input type="text" id="sb-key-input" required placeholder="sb_publishable_..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-emerald-950 border border-slate-300 dark:border-emerald-700 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-emerald-200">Nama Tabel Database *</label>
+                                <input type="text" id="sb-table-input" required value="mpi_items"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-emerald-950 border border-slate-300 dark:border-emerald-700 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+
+                            <div class="flex items-end gap-2">
+                                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                                    <i class="ph-bold ph-plugs-connected text-lg"></i>
+                                    <span>Tes & Simpan Koneksi</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Panduan SQL Setup Supabase (Collapsible / Copyable) -->
+                    <div class="rounded-2xl border border-amber-300 dark:border-amber-700/80 bg-amber-50/70 dark:bg-amber-950/30 overflow-hidden">
+                        <div class="p-4 flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 dark:border-amber-800/70">
+                            <div class="flex items-center gap-2">
+                                <i class="ph-fill ph-terminal-window text-xl text-amber-600 dark:text-amber-400"></i>
+                                <div>
+                                    <h5 class="font-display font-bold text-xs sm:text-sm text-slate-800 dark:text-amber-200">
+                                        Skrip SQL Pembuatan Tabel <code>mpi_items</code> di Supabase
+                                    </h5>
+                                    <p class="text-[11px] text-slate-600 dark:text-amber-200/75">
+                                        Jalankan perintah SQL ini sekali saja di <strong>Supabase &rarr; SQL Editor</strong> agar tabel & kebijakan akses (RLS) siap digunakan.
+                                    </p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="copySupabaseSQL()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all">
+                                <i class="ph-bold ph-copy"></i> Salin Skrip SQL
+                            </button>
+                        </div>
+                        <pre id="supabase-sql-code" class="p-4 text-[11px] sm:text-xs font-mono text-slate-800 dark:text-emerald-100 bg-white/80 dark:bg-slate-950/80 overflow-x-auto leading-relaxed select-all">CREATE TABLE IF NOT EXISTS public.mpi_items (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  url TEXT NOT NULL,
+  thumbnail TEXT,
+  theme TEXT DEFAULT 'auto',
+  is_hot BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.mpi_items ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public Read MPI" ON public.mpi_items;
+CREATE POLICY "Public Read MPI" ON public.mpi_items FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Public Insert MPI" ON public.mpi_items;
+CREATE POLICY "Public Insert MPI" ON public.mpi_items FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public Update MPI" ON public.mpi_items;
+CREATE POLICY "Public Update MPI" ON public.mpi_items FOR UPDATE USING (true);
+
+DROP POLICY IF EXISTS "Public Delete MPI" ON public.mpi_items;
+CREATE POLICY "Public Delete MPI" ON public.mpi_items FOR DELETE USING (true);
+
+NOTIFY pgrst, 'reload schema';</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC & SUPABASE CLOUD DATABASE ENGINE                     -->
+    <!-- ===================================================================== -->
+    <script>
+        // Kunci Penyimpanan LocalStorage
+        const STORAGE_KEY = 'rimpi_mpi_database_v3';
+        const SUPABASE_CONFIG_KEY = 'rimpi_supabase_config_v1';
+        const ADMIN_PASSWORD = 'Grdigital12';
+        let isAdminLoggedIn = false;
+
+        // Kredensial Default Supabase Project RIMPI
+        const DEFAULT_SUPABASE_CONFIG = {
+            projectName: 'RIMPI',
+            projectId: 'liurejuxqxlebmkcigwj',
+            url: 'https://liurejuxqxlebmkcigwj.supabase.co',
+            apiKey: 'sb_publishable_7_WH5m1xRgGMARSgnn_jPA_TDwN7T5O',
+            tableName: 'mpi_items'
+        };
+
+        // Status Koneksi Cloud: 'connecting' | 'connected' | 'table_missing' | 'offline'
+        let supabaseConnectionState = 'connecting';
+
+        // Palet Warna Gradien Kartu MPI
+        const CARD_THEMES = {
+            emerald: 'bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 border-emerald-300/60',
+            blue: 'bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 border-sky-300/60',
+            amber: 'bg-gradient-to-br from-amber-500 via-orange-500 to-red-600 border-amber-300/60',
+            purple: 'bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-700 border-purple-300/60',
+            rose: 'bg-gradient-to-br from-rose-500 via-pink-600 to-red-700 border-rose-300/60',
+            teal: 'bg-gradient-to-br from-teal-500 via-cyan-600 to-emerald-700 border-teal-300/60',
+            indigo: 'bg-gradient-to-br from-indigo-500 via-blue-700 to-violet-800 border-indigo-300/60'
+        };
+        const THEME_KEYS = Object.keys(CARD_THEMES);
+
+        // Data Awal (10 Contoh MPI Edukatif Siap Pakai sebagai Fallback)
+        const DEFAULT_MPI_DATA = [
+            {
+                id: 'mpi-01',
+                title: 'GEBUK GULING MATEMATIKA',
+                url: 'https://phet.colorado.edu/sims/html/arithmetic/latest/arithmetic_all.html',
+                thumbnail: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=GMath&backgroundColor=fef08a',
+                theme: 'rose',
+                isHot: true,
+                author: 'Fauzi Ramadhani, M.Pd'
+            },
+            {
+                id: 'mpi-02',
+                title: 'KATA GOL! BAHASA INDONESIA',
+                url: 'https://phet.colorado.edu/sims/html/make-a-ten/latest/make-a-ten_all.html',
+                thumbnail: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=KataGol&backgroundColor=bbf7d0',
+                theme: 'emerald',
+                isHot: true,
+                author: 'Fauzi Ramadhani, M.Pd'
+            },
+            {
+                id: 'mpi-03',
+                title: 'KETAPEL SAKTI NUMERASI',
+                url: 'https://phet.colorado.edu/sims/html/projectile-motion/latest/projectile-motion_all.html',
+                thumbnail: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Ketapel&backgroundColor=fed7aa',
+                theme: 'amber',
+                isHot: true,
+                author: 'Fauzi Ramadhani, M.Pd'
+            },
+            {
+                id: 'mpi-04',
+                title: 'WONDER MATH ARENA',
+                url: 'https://phet.colorado.edu/sims/html/number-play/latest/number-play_all.html',
+                thumbnail: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=WonderMath&backgroundColor=a7f3d0',
+                theme: 'teal',
+                isHot: true,
+                author: 'Fauzi Ramadhani, M.Pd'
+            },
+            {
+                id: 'mpi-05',
+                title: 'NUMERIQ MATH MATRIKS',
+                url: 'https://phet.colorado.edu/sims/html/area-model-multiplication/latest/area-model-multiplication_all.html',
+                thumbnail: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Numeriq&backgroundColor=ddd6fe',
+                theme: 'purple',
+                isHot: true,
+                author: 'Fauzi Ramadhani, M.Pd'
+            },
+            {
+                id: 'mpi-06',
+                title: 'POROGAPIT ARENA PEMBAGIAN',
+                url: 'https://phet.colorado.edu/sims/html/fractions-intro/latest/fractions-intro_all.html',
+                thumbnail: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Porogapit&backgroundColor=bae6fd',
+                theme: 'blue',
+                isHot: true,
+                author: 'Fauzi Ramadhani, M.Pd'
+            },
+            {
+                id: 'mpi-07',
+                title: 'BEE ENGLISH ARENA',
+                url: 'https://phet.colorado.edu/sims/html/balloons-and-static-electricity/latest/balloons-and-static-electricity_all.html',
+                thumbnail: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=BeeEnglish&backgroundColor=fde68a',
+                theme: 'amber',
+                isHot: true,
+                author: 'Fauzi Ramadhani, M.Pd'
+            },
+            {
+                id: 'mpi-08',
+                title: 'SIMULASI TATA SURYA 3D',
+                url: 'https://phet.colorado.edu/sims/html/gravity-and-orbits/latest/gravity-and-orbits_all.html',
+                thumbnail: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=TataSurya&backgroundColor=c7d2fe',
+                theme: 'indigo',
+                isHot: true,
+                author: 'Fauzi Ramadhani, M.Pd'
+            },
+            {
+                id: 'mpi-09',
+                title: 'JEJAK ANGKA & LOGIKA',
+                url: 'https://phet.colorado.edu/sims/html/number-line-integers/latest/number-line-integers_all.html',
+                thumbnail: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=JejakAngka&backgroundColor=bfdbfe',
+                theme: 'blue',
+                isHot: true,
+                author: 'Fauzi Ramadhani, M.Pd'
+            },
+            {
+                id: 'mpi-10',
+                title: 'EKSPLORASI ENERGI & GERAK',
+                url: 'https://phet.colorado.edu/sims/html/energy-skate-park-basics/latest/energy-skate-park-basics_all.html',
+                thumbnail: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=EnergiGerak&backgroundColor=bbf7d0',
+                theme: 'emerald',
+                isHot: true,
+                author: 'Fauzi Ramadhani, M.Pd'
+            }
+        ];
+
+        // ================= NORMALISASI & KONFIGURASI SUPABASE =================
+        function normalizeSupabaseUrl(rawUrl) {
+            let clean = (rawUrl || '').trim();
+            // Hapus akhiran /rest/v1 atau /rest/v1/ agar tidak terjadi double /rest/v1/
+            clean = clean.replace(/\/rest\/v1\/?$/i, '');
+            // Hapus trailing slash
+            clean = clean.replace(/\/+$/, '');
+            return clean || DEFAULT_SUPABASE_CONFIG.url;
+        }
+
+        function getSupabaseConfig() {
+            try {
+                const raw = localStorage.getItem(SUPABASE_CONFIG_KEY);
+                if (!raw) {
+                    localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify(DEFAULT_SUPABASE_CONFIG));
+                    return { ...DEFAULT_SUPABASE_CONFIG };
+                }
+                const parsed = JSON.parse(raw);
+                return {
+                    ...DEFAULT_SUPABASE_CONFIG,
+                    ...parsed,
+                    url: normalizeSupabaseUrl(parsed.url || DEFAULT_SUPABASE_CONFIG.url),
+                    tableName: (parsed.tableName || 'mpi_items').trim()
+                };
+            } catch (e) {
+                return { ...DEFAULT_SUPABASE_CONFIG };
+            }
+        }
+
+        function saveSupabaseConfig(cfg) {
+            const normalized = {
+                ...DEFAULT_SUPABASE_CONFIG,
+                ...cfg,
+                url: normalizeSupabaseUrl(cfg.url),
+                tableName: (cfg.tableName || 'mpi_items').trim()
+            };
+            localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify(normalized));
+            return normalized;
+        }
+
+        function getSupabaseHeaders(apiKey, extra = {}) {
+            return {
+                'apikey': apiKey,
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json',
+                ...extra
+            };
+        }
+
+        function updateSupabaseStatusUI(state, customMsg = '') {
+            supabaseConnectionState = state;
+            const pillDot = document.getElementById('cloud-status-dot');
+            const pillText = document.getElementById('cloud-status-text');
+            const tabDot = document.getElementById('tab-supabase-dot');
+            const adminBadge = document.getElementById('admin-supabase-badge');
+            const detailStatus = document.getElementById('supabase-detail-status');
+
+            const configs = {
+                connecting: {
+                    dot: 'bg-amber-400 animate-pulse',
+                    pill: 'Menghubungkan Supabase...',
+                    badge: 'Memeriksa Cloud...',
+                    badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 border-amber-300 dark:border-amber-700'
+                },
+                connected: {
+                    dot: 'bg-emerald-500',
+                    pill: 'Supabase Cloud Aktif',
+                    badge: 'Connected • Supabase Cloud',
+                    badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-800 dark:text-lime-200 border-emerald-400 dark:border-emerald-600'
+                },
+                table_missing: {
+                    dot: 'bg-amber-500',
+                    pill: 'Mode Lokal (Tabel Cloud Belum Dibuat)',
+                    badge: 'Table Missing • Jalankan SQL Setup',
+                    badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/70 dark:text-amber-200 border-amber-400 dark:border-amber-700'
+                },
+                offline: {
+                    dot: 'bg-rose-500',
+                    pill: 'Mode Lokal (Offline)',
+                    badge: 'Offline • Menggunakan Cache Lokal',
+                    badgeClass: 'bg-rose-100 text-rose-800 dark:bg-rose-900/70 dark:text-rose-200 border-rose-400 dark:border-rose-700'
+                }
+            };
+
+            const c = configs[state] || configs.offline;
+            if (pillDot) pillDot.className = `w-2 h-2 rounded-full ${c.dot}`;
+            if (pillText) pillText.textContent = customMsg || c.pill;
+            if (tabDot) tabDot.className = `w-2 h-2 rounded-full ${c.dot}`;
+
+            if (adminBadge) {
+                adminBadge.textContent = customMsg || c.badge;
+                adminBadge.className = `px-2.5 py-1 rounded-full text-[11px] font-bold border ${c.badgeClass}`;
+            }
+            if (detailStatus) {
+                detailStatus.textContent = customMsg || c.badge;
+                detailStatus.className = `px-3 py-1.5 rounded-xl text-xs font-bold border shrink-0 ${c.badgeClass}`;
+            }
+        }
+
+        // Konversi format baris Supabase (snake_case) <-> Aplikasi (camelCase)
+        function mapRowFromSupabase(row) {
+            return {
+                id: row.id,
+                title: row.title || 'Tanpa Judul',
+                url: row.url || '#',
+                thumbnail: row.thumbnail || '',
+                theme: row.theme || 'auto',
+                isHot: row.is_hot !== undefined ? Boolean(row.is_hot) : true,
+                author: row.author || 'Fauzi Ramadhani, M.Pd'
+            };
+        }
+
+        function mapItemToSupabaseRow(item) {
+            return {
+                id: item.id,
+                title: item.title,
+                url: item.url,
+                thumbnail: item.thumbnail || '',
+                theme: item.theme || 'auto',
+                is_hot: item.isHot !== false
+            };
+        }
+
+        // ================= SINKRONISASI DATA DARI SUPABASE =================
+        async function syncFromSupabase(showFeedback = false) {
+            const cfg = getSupabaseConfig();
+            updateSupabaseStatusUI('connecting');
+
+            try {
+                const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.tableName)}?select=*&order=created_at.asc`;
+                const response = await fetch(endpoint, {
+                    method: 'GET',
+                    headers: getSupabaseHeaders(cfg.apiKey)
+                });
+
+                if (!response.ok) {
+                    const errBody = await response.text();
+                    if (response.status === 404 || errBody.includes('42P01') || errBody.includes('Could not find the table')) {
+                        updateSupabaseStatusUI('table_missing');
+                        if (showFeedback) {
+                            showToast('Terhubung ke Supabase, tetapi tabel mpi_items belum dibuat. Jalankan Skrip SQL di tab Koneksi Supabase.', 'error');
+                        }
+                        return false;
+                    }
+                    throw new Error(`HTTP ${response.status}: ${errBody}`);
+                }
+
+                const rows = await response.json();
+                updateSupabaseStatusUI('connected');
+
+                if (Array.isArray(rows) && rows.length > 0) {
+                    const mapped = rows.map(mapRowFromSupabase);
+                    saveMPIDatabase(mapped);
+                    filterMPI();
+                    if (isAdminLoggedIn) renderAdminList();
+                    if (showFeedback) showToast(`Berhasil menyinkronkan ${mapped.length} MPI dari Supabase Cloud!`, 'success');
+                } else {
+                    // Tabel ada namun masih kosong -> pertahankan cache/default lokal dan beri info
+                    if (showFeedback) {
+                        showToast('Terhubung ke Supabase! Tabel masih kosong — klik "Upload Lokal ke Supabase" untuk mengisi data awal.', 'info');
+                    }
+                }
+                return true;
+            } catch (error) {
+                console.warn('Supabase sync fallback ke lokal:', error);
+                updateSupabaseStatusUI('offline');
+                if (showFeedback) {
+                    showToast('Gagal menjangkau Supabase Cloud. Menggunakan database lokal.', 'error');
+                }
+                return false;
+            }
+        }
+
+        // Unggah semua item lokal ke Supabase secara massal (Upsert)
+        async function pushLocalToSupabase() {
+            const cfg = getSupabaseConfig();
+            const localItems = getMPIDatabase();
+            if (localItems.length === 0) {
+                showToast('Tidak ada data lokal untuk diunggah.', 'info');
+                return;
+            }
+
+            try {
+                const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.tableName)}`;
+                const payload = localItems.map(mapItemToSupabaseRow);
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: getSupabaseHeaders(cfg.apiKey, {
+                        'Prefer': 'resolution=merge-duplicates,return=representation'
+                    }),
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errText = await response.text();
+                    if (response.status === 404 || errText.includes('42P01') || errText.includes('Could not find the table')) {
+                        updateSupabaseStatusUI('table_missing');
+                        switchAdminTab('supabase');
+                        showToast('Tabel mpi_items belum ada di Supabase! Silakan salin & jalankan Skrip SQL terlebih dahulu.', 'error');
+                        return;
+                    }
+                    throw new Error(errText);
+                }
+
+                const savedRows = await response.json();
+                updateSupabaseStatusUI('connected');
+                if (Array.isArray(savedRows) && savedRows.length > 0) {
+                    saveMPIDatabase(savedRows.map(mapRowFromSupabase));
+                    renderAdminList();
+                    filterMPI();
+                }
+                showToast(`Sukses! ${localItems.length} MPI berhasil diunggah ke Supabase Cloud.`, 'success');
+            } catch (err) {
+                console.error('Upload ke Supabase gagal:', err);
+                showToast('Gagal mengunggah ke Supabase. Periksa koneksi & kebijakan RLS tabel.', 'error');
+            }
+        }
+
+        // ================= INISIALISASI DATABASE LOKAL (CACHE / FALLBACK) =================
+        function getMPIDatabase() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_MPI_DATA));
+                    return DEFAULT_MPI_DATA;
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                console.error('Gagal membaca database:', e);
+                return DEFAULT_MPI_DATA;
+            }
+        }
+
+        function saveMPIDatabase(data) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                updateCounters();
+            } catch (e) {
+                showToast('Penyimpanan penuh! Gunakan URL gambar jika ukuran file terlalu besar.', 'error');
+            }
+        }
+
+        // ================= RENDER KATALOG & FILTER =================
+        function filterMPI() {
+            const db = getMPIDatabase();
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+
+            const filtered = db.filter(item => {
+                return item.title.toLowerCase().includes(searchQuery);
+            });
+
+            renderMPIGrid(filtered);
+            
+            const statusText = document.getElementById('filter-status-text');
+            statusText.textContent = `Menampilkan ${filtered.length} dari ${db.length} MPI`;
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            filterMPI();
+        }
+
+        function renderMPIGrid(items) {
+            const grid = document.getElementById('mpi-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            if (items.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = items.map((item, idx) => {
+                const themeKey = (item.theme && item.theme !== 'auto' && CARD_THEMES[item.theme]) 
+                    ? item.theme 
+                    : THEME_KEYS[idx % THEME_KEYS.length];
+                const cardBg = CARD_THEMES[themeKey];
+                const fallbackImg = `https://placehold.co/200x200/10b981/ffffff?text=${encodeURIComponent(item.title.substring(0, 10))}`;
+                const showHot = item.isHot !== false;
+                
+                return `
+                    <article onclick="openPreviewModal('${item.id}')" 
+                        class="group relative cursor-pointer rounded-[26px] p-3.5 sm:p-4 ${cardBg} border-2 text-white shadow-lg hover:shadow-2xl hover:-translate-y-1.5 active:scale-95 transition-all duration-300 flex flex-col items-center justify-between text-center min-h-[225px] sm:min-h-[250px] select-none overflow-hidden">
+                        
+                        <!-- Efek Kilau Halus di Atas -->
+                        <div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent pointer-events-none"></div>
+
+                        <!-- Baris Atas: Tombol Share (Kiri) & Lencana HOT! (Kanan) -->
+                        <div class="relative z-10 w-full flex items-start justify-between">
+                            <button type="button" onclick="shareMPI(event, '${item.id}')" 
+                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-md border border-white/40 flex items-center justify-center text-white transition-all active:scale-90" 
+                                title="Bagikan Tautan MPI">
+                                <i class="ph-bold ph-share-network text-sm sm:text-base"></i>
+                            </button>
+
+                            ${showHot ? `
+                                <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-amber-400 via-orange-500 to-red-500 border-2 border-white shadow-md flex items-center justify-center font-display font-extrabold text-[10px] sm:text-[11px] tracking-tight text-white -rotate-6 group-hover:rotate-0 transition-transform">
+                                    HOT!
+                                </span>
+                            ` : '<span class="w-10 h-10"></span>'}
+                        </div>
+
+                        <!-- Tengah: Thumbnail / Ikon Bulat & Judul MPI -->
+                        <div class="relative z-10 flex flex-col items-center my-2 space-y-2.5 w-full">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-white/30 backdrop-blur-sm border-2 border-white/80 shadow-lg group-hover:scale-110 transition-transform duration-300 overflow-hidden">
+                                <img src="${item.thumbnail || fallbackImg}" 
+                                     onerror="this.onerror=null;this.src='${fallbackImg}';" 
+                                     alt="${item.title}" 
+                                     class="w-full h-full object-cover rounded-full bg-white">
+                            </div>
+
+                            <h3 class="font-display font-extrabold text-xs sm:text-sm md:text-base leading-snug tracking-wide text-white drop-shadow-sm line-clamp-2 px-1">
+                                ${item.title}
+                            </h3>
+                        </div>
+
+                        <!-- Bawah: Tombol Aksi MAIN -->
+                        <div class="relative z-10 w-full pt-1">
+                            <span class="inline-block w-full max-w-[115px] py-1.5 sm:py-2 px-4 rounded-xl bg-white/25 group-hover:bg-white group-hover:text-emerald-900 backdrop-blur-md border border-white/40 font-display font-extrabold text-xs tracking-wider uppercase text-white shadow-sm transition-all">
+                                MAIN
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Bagikan tautan MPI tertentu secara langsung
+        function shareMPI(event, id) {
+            event.stopPropagation();
+            const item = getMPIDatabase().find(m => m.id === id);
+            if (!item) return;
+
+            const tempInput = document.createElement('input');
+            tempInput.value = item.url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Tautan "${item.title}" berhasil disalin!`, 'success');
+        }
+
+        function updateCounters() {
+            const count = getMPIDatabase().length;
+            document.getElementById('total-mpi-count').textContent = count;
+            const adminCount = document.getElementById('admin-db-count');
+            if (adminCount) adminCount.textContent = count;
+        }
+
+        // ================= KONTROL RASIO LAYAR (AUTO, 16:9, 9:16) =================
+        function setViewportRatio(ratio) {
+            const viewport = document.getElementById('app-viewport');
+            viewport.classList.remove('ratio-16-9', 'ratio-9-16');
+
+            // Reset style tombol
+            document.querySelectorAll('.ratio-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'dark:bg-emerald-600', 'text-emerald-700', 'dark:text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'dark:text-emerald-200');
+            });
+
+            let activeBtnId = 'btn-ratio-auto';
+            let label = 'Rasio Otomatis (Responsif Penuh)';
+
+            if (ratio === '16:9') {
+                viewport.classList.add('ratio-16-9');
+                activeBtnId = 'btn-ratio-16-9';
+                label = 'Simulasi Rasio 16:9 (Laptop / PID Kelas)';
+            } else if (ratio === '9:16') {
+                viewport.classList.add('ratio-9-16');
+                activeBtnId = 'btn-ratio-9-16';
+                label = 'Simulasi Rasio 9:16 (HP / Tablet Vertikal)';
+            }
+
+            const activeBtn = document.getElementById(activeBtnId);
+            activeBtn.classList.add('bg-white', 'dark:bg-emerald-600', 'text-emerald-700', 'dark:text-white', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-600', 'dark:text-emerald-200');
+
+            showToast(label, 'info');
+        }
+
+        // ================= DARK MODE & FULLSCREEN PID =================
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            html.classList.toggle('dark');
+            
+            if (html.classList.contains('dark')) {
+                icon.classList.replace('ph-moon', 'ph-sun');
+                localStorage.setItem('rimpi_theme', 'dark');
+                showToast('Mode Gelap diaktifkan', 'info');
+            } else {
+                icon.classList.replace('ph-sun', 'ph-moon');
+                localStorage.setItem('rimpi_theme', 'light');
+                showToast('Mode Terang Hijau-Putih diaktifkan', 'info');
+            }
+        }
+
+        function toggleFullScreen() {
+            const icon = document.getElementById('fullscreen-icon');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                    icon.classList.replace('ph-arrows-out', 'ph-arrows-in');
+                    showToast('Mode Layar Penuh PID aktif', 'success');
+                }).catch(() => {
+                    showToast('Browser membatasi mode layar penuh otomatis', 'error');
+                });
+            } else {
+                document.exitFullscreen();
+                icon.classList.replace('ph-arrows-in', 'ph-arrows-out');
+            }
+        }
+
+        // ================= QR CODE / BARCODE INSTALASI =================
+        let qrCodeGenerated = false;
+        function openQrModal() {
+            const modal = document.getElementById('qr-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (!qrCodeGenerated) {
+                const qrContainer = document.getElementById('qrcode-canvas');
+                qrContainer.innerHTML = '';
+                const currentUrl = window.location.href.startsWith('http') 
+                    ? window.location.href 
+                    : 'https://rimpi-edutech.id/portal-mpi';
+
+                new QRCode(qrContainer, {
+                    text: currentUrl,
+                    width: 140,
+                    height: 140,
+                    colorDark: '#064e3b',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+                qrCodeGenerated = true;
+            }
+        }
+
+        function closeQrModal() {
+            const modal = document.getElementById('qr-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function downloadQRCode() {
+            const img = document.querySelector('#qrcode-canvas img');
+            const canvas = document.querySelector('#qrcode-canvas canvas');
+            const dataUrl = img ? img.src : (canvas ? canvas.toDataURL('image/png') : null);
+            
+            if (dataUrl) {
+                const link = document.createElement('a');
+                link.download = 'Barcode-Instalasi-RIMPI.png';
+                link.href = dataUrl;
+                link.click();
+                showToast('Barcode RIMPI berhasil diunduh!', 'success');
+            }
+        }
+
+        function copyAppUrl() {
+            const url = window.location.href;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Tautan RIMPI berhasil disalin!', 'success');
+        }
+
+        // ================= PRATINJAU INTERAKTIF MPI =================
+        function openPreviewModal(id) {
+            const item = getMPIDatabase().find(m => m.id === id);
+            if (!item) return;
+
+            document.getElementById('preview-badge').textContent = 'MPI RIMPI';
+            document.getElementById('preview-title').textContent = item.title;
+            document.getElementById('preview-external-link').href = item.url;
+            document.getElementById('mpi-iframe').src = item.url;
+
+            const modal = document.getElementById('preview-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePreviewModal() {
+            const modal = document.getElementById('preview-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('mpi-iframe').src = '';
+        }
+
+        // ================= MENU ADMIN & DATABASE CRUD =================
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (isAdminLoggedIn) {
+                showAdminDashboard();
+            } else {
+                document.getElementById('admin-login-screen').classList.remove('hidden');
+                document.getElementById('admin-dashboard-screen').classList.add('hidden');
+                const passInput = document.getElementById('admin-password-input');
+                passInput.value = '';
+                passInput.type = 'password';
+                document.getElementById('password-eye-icon').classList.replace('ph-eye-slash', 'ph-eye');
+            }
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('admin-password-input');
+            const icon = document.getElementById('password-eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('ph-eye', 'ph-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('ph-eye-slash', 'ph-eye');
+            }
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const password = document.getElementById('admin-password-input').value;
+            if (password === ADMIN_PASSWORD) {
+                isAdminLoggedIn = true;
+                document.getElementById('admin-password-input').value = '';
+                showAdminDashboard();
+                showToast('Selamat datang, Admin Fauzi Ramadhani, M.Pd!', 'success');
+            } else {
+                showToast('Kata sandi salah! Akses ditolak.', 'error');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            closeAdminModal();
+            showToast('Anda telah keluar dari mode Admin', 'info');
+        }
+
+        function showAdminDashboard() {
+            document.getElementById('admin-login-screen').classList.add('hidden');
+            document.getElementById('admin-dashboard-screen').classList.remove('hidden');
+            populateSupabaseForm();
+            renderAdminList();
+            updateCounters();
+        }
+
+        function switchAdminTab(tabName) {
+            const manageTab = document.getElementById('admin-tab-manage');
+            const supabaseTab = document.getElementById('admin-tab-supabase');
+            const btnManage = document.getElementById('tab-btn-manage');
+            const btnSupabase = document.getElementById('tab-btn-supabase');
+
+            const activeClasses = ['bg-white', 'dark:bg-emerald-600', 'text-emerald-800', 'dark:text-white', 'shadow-sm'];
+            const inactiveClasses = ['text-slate-600', 'dark:text-emerald-200'];
+
+            if (tabName === 'supabase') {
+                manageTab.classList.add('hidden');
+                supabaseTab.classList.remove('hidden');
+                btnSupabase.classList.add(...activeClasses);
+                btnSupabase.classList.remove(...inactiveClasses);
+                btnManage.classList.remove(...activeClasses);
+                btnManage.classList.add(...inactiveClasses);
+                populateSupabaseForm();
+            } else {
+                supabaseTab.classList.add('hidden');
+                manageTab.classList.remove('hidden');
+                btnManage.classList.add(...activeClasses);
+                btnManage.classList.remove(...inactiveClasses);
+                btnSupabase.classList.remove(...activeClasses);
+                btnSupabase.classList.add(...inactiveClasses);
+            }
+        }
+
+        function populateSupabaseForm() {
+            const cfg = getSupabaseConfig();
+            document.getElementById('sb-url-input').value = cfg.url;
+            document.getElementById('sb-key-input').value = cfg.apiKey;
+            document.getElementById('sb-table-input').value = cfg.tableName;
+        }
+
+        async function saveAndTestSupabase(e) {
+            e.preventDefault();
+            const rawUrl = document.getElementById('sb-url-input').value;
+            const apiKey = document.getElementById('sb-key-input').value.trim();
+            const tableName = document.getElementById('sb-table-input').value.trim() || 'mpi_items';
+
+            const saved = saveSupabaseConfig({ url: rawUrl, apiKey, tableName });
+            document.getElementById('sb-url-input').value = saved.url;
+
+            await syncFromSupabase(true);
+        }
+
+        function copySupabaseSQL() {
+            const sqlText = document.getElementById('supabase-sql-code').innerText;
+            const tempArea = document.createElement('textarea');
+            tempArea.value = sqlText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+            showToast('Skrip SQL Supabase berhasil disalin! Tempel di SQL Editor Supabase.', 'success');
+        }
+
+        // Konversi Unggahan Gambar Lokal ke Base64 Terkompresi
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Kompresi gambar agar hemat ruang LocalStorage (maks lebar 640px)
+                    const canvas = document.createElement('canvas');
+                    const maxWidth = 640;
+                    const scale = Math.min(1, maxWidth / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    document.getElementById('mpi-thumbnail').value = compressedDataUrl;
+                    updateThumbnailPreview(compressedDataUrl);
+                    showToast('Gambar thumbnail berhasil dimuat!', 'success');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateThumbnailPreview(url) {
+            const img = document.getElementById('thumb-preview-img');
+            img.src = url || 'https://placehold.co/100x100/10b981/ffffff?text=MPI';
+        }
+
+        async function saveMPIData(e) {
+            e.preventDefault();
+            const db = getMPIDatabase();
+            const editId = document.getElementById('mpi-id').value;
+            const saveBtn = document.getElementById('save-mpi-btn');
+            const originalBtnHtml = saveBtn.innerHTML;
+
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i><span>Menyimpan...</span>';
+
+            const newEntry = {
+                id: editId || 'mpi-' + Date.now(),
+                title: document.getElementById('mpi-title').value.trim(),
+                url: document.getElementById('mpi-url').value.trim(),
+                theme: document.getElementById('mpi-theme').value,
+                isHot: document.getElementById('mpi-hot').checked,
+                thumbnail: document.getElementById('mpi-thumbnail').value.trim(),
+                author: 'Fauzi Ramadhani, M.Pd'
+            };
+
+            // Simpan ke cache lokal terlebih dahulu agar UI responsif seketika
+            if (editId) {
+                const index = db.findIndex(item => item.id === editId);
+                if (index !== -1) db[index] = newEntry;
+            } else {
+                db.unshift(newEntry);
+            }
+            saveMPIDatabase(db);
+            renderAdminList();
+            filterMPI();
+
+            // Sinkronkan operasi POST / PATCH ke Supabase Cloud
+            const cfg = getSupabaseConfig();
+            try {
+                const rowPayload = mapItemToSupabaseRow(newEntry);
+                let endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.tableName)}`;
+                let method = 'POST';
+
+                if (editId) {
+                    endpoint += `?id=eq.${encodeURIComponent(editId)}`;
+                    method = 'PATCH';
+                }
+
+                const response = await fetch(endpoint, {
+                    method,
+                    headers: getSupabaseHeaders(cfg.apiKey, {
+                        'Prefer': 'resolution=merge-duplicates,return=representation'
+                    }),
+                    body: JSON.stringify(rowPayload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(await response.text());
+                }
+
+                updateSupabaseStatusUI('connected');
+                showToast(editId ? 'Perubahan tersimpan ke Supabase Cloud!' : 'MPI baru tersimpan ke Supabase Cloud!', 'success');
+            } catch (err) {
+                console.warn('Supabase write fallback ke lokal:', err);
+                showToast('Tersimpan di perangkat lokal (Supabase Cloud belum siap/offline).', 'info');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = originalBtnHtml;
+                resetForm();
+            }
+        }
+
+        function editMPI(id) {
+            const item = getMPIDatabase().find(m => m.id === id);
+            if (!item) return;
+
+            document.getElementById('mpi-id').value = item.id;
+            document.getElementById('mpi-title').value = item.title;
+            document.getElementById('mpi-url').value = item.url;
+            document.getElementById('mpi-theme').value = item.theme || 'auto';
+            document.getElementById('mpi-hot').checked = item.isHot !== false;
+            document.getElementById('mpi-thumbnail').value = item.thumbnail;
+            updateThumbnailPreview(item.thumbnail);
+
+            document.getElementById('form-mode-title').innerHTML = '<i class="ph-bold ph-pencil-simple text-xl"></i> Edit Data MPI';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('admin-dashboard-screen').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function deleteMPI(id) {
+            const db = getMPIDatabase().filter(item => item.id !== id);
+            saveMPIDatabase(db);
+            renderAdminList();
+            filterMPI();
+
+            // Hapus dari Supabase Cloud
+            const cfg = getSupabaseConfig();
+            try {
+                const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.tableName)}?id=eq.${encodeURIComponent(id)}`;
+                const response = await fetch(endpoint, {
+                    method: 'DELETE',
+                    headers: getSupabaseHeaders(cfg.apiKey, {
+                        'Prefer': 'return=representation'
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(await response.text());
+                }
+
+                updateSupabaseStatusUI('connected');
+                showToast('MPI berhasil dihapus dari Supabase Cloud & Lokal.', 'success');
+            } catch (err) {
+                console.warn('Supabase delete fallback ke lokal:', err);
+                showToast('MPI dihapus dari penyimpanan lokal.', 'info');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('mpi-form').reset();
+            document.getElementById('mpi-id').value = '';
+            document.getElementById('mpi-hot').checked = true;
+            document.getElementById('form-mode-title').innerHTML = '<i class="ph-bold ph-plus-circle text-xl"></i> Tambah Media Pembelajaran Baru';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            updateThumbnailPreview('');
+        }
+
+        function renderAdminList() {
+            const db = getMPIDatabase();
+            const container = document.getElementById('admin-mpi-list');
+
+            container.innerHTML = db.map(item => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-emerald-900/50 border border-slate-200 dark:border-emerald-800">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <img src="${item.thumbnail || 'https://placehold.co/100x100/10b981/ffffff?text=MPI'}" class="w-11 h-11 object-cover rounded-full border border-emerald-300 shrink-0 bg-emerald-100">
+                        <div class="overflow-hidden">
+                            <h5 class="font-bold text-xs sm:text-sm text-slate-800 dark:text-white truncate">${item.title}</h5>
+                            <p class="text-[11px] text-slate-500 dark:text-emerald-300 truncate">${item.url}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="editMPI('${item.id}')" class="p-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 transition-colors" title="Edit MPI">
+                            <i class="ph-bold ph-pencil-simple"></i>
+                        </button>
+                        <button onclick="deleteMPI('${item.id}')" class="p-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 transition-colors" title="Hapus MPI">
+                            <i class="ph-bold ph-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ================= EKSPOR & IMPOR DATABASE JSON =================
+        function exportDatabaseJSON() {
+            const dataStr = JSON.stringify(getMPIDatabase(), null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Database-RIMPI-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File database JSON berhasil diekspor!', 'success');
+        }
+
+        function importDatabaseJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        saveMPIDatabase(imported);
+                        renderAdminList();
+                        filterMPI();
+                        showToast(`Berhasil mengimpor ${imported.length} data MPI!`, 'success');
+                    } else {
+                        showToast('Format file JSON tidak valid.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca file JSON.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ================= TOAST NOTIFICATION =================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-400',
+                error: 'bg-rose-600 text-white border-rose-400',
+                info: 'bg-slate-800 dark:bg-emerald-900 text-white border-emerald-600'
+            };
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type]}`;
+            toast.innerHTML = `<i class="ph-fill ph-info text-lg"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ================= BOOTSTRAP SAAT HALAMAN DIMUAT =================
+        window.addEventListener('DOMContentLoaded', () => {
+            // Cek preferensi tema tersimpan
+            if (localStorage.getItem('rimpi_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').classList.replace('ph-moon', 'ph-sun');
+            }
+
+            // Tampilkan data cache/lokal seketika, lalu sinkronkan live dari Supabase Cloud
+            updateCounters();
+            filterMPI();
+            syncFromSupabase(false);
+        });
+    </script>
+</body>
+</html>
